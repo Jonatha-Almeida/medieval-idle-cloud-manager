@@ -1,1 +1,385 @@
 
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medieval Idle Cloud Manager</title>
+
+<style>
+:root {
+    --bg: #10151e;
+    --panel: #1a2432;
+    --panel-light: #243449;
+    --gold: #d6ad65;
+    --text: #edf0f5;
+    --muted: #9ba9ba;
+    --green: #4bc58a;
+    --red: #e16b6b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+header {
+    min-height: 76px;
+    padding: 14px 24px;
+    background: #151e2b;
+    border-bottom: 1px solid #354052;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-icon {
+    font-size: 32px;
+}
+
+.brand h1 {
+    margin: 0;
+    font-size: 19px;
+    color: var(--gold);
+}
+
+.brand small {
+    color: var(--muted);
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+button {
+    cursor: pointer;
+    border: 1px solid #53647a;
+    border-radius: 7px;
+    padding: 10px 15px;
+    color: var(--text);
+    background: var(--panel-light);
+    font-weight: bold;
+}
+
+button:hover {
+    border-color: var(--gold);
+}
+
+button.primary {
+    background: #765b2f;
+    border-color: var(--gold);
+}
+
+button.danger {
+    background: #572c35;
+    border-color: #a9515e;
+}
+
+main {
+    padding: 20px;
+    max-width: 1800px;
+    margin: auto;
+}
+
+.status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.status {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.status-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--red);
+    margin-right: 6px;
+}
+
+.status-dot.online {
+    background: var(--green);
+}
+
+.screen {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    min-height: 65vh;
+}
+
+.account {
+    background: var(--panel);
+    border: 1px solid #35465b;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.account-header {
+    padding: 14px 16px;
+    background: #202d3e;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.account-header h2 {
+    font-size: 15px;
+    margin: 0;
+}
+
+.account-content {
+    flex: 1;
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    color: var(--muted);
+    padding: 20px;
+    text-align: center;
+}
+
+.game-icon {
+    font-size: 55px;
+}
+
+.account-content strong {
+    color: var(--gold);
+    font-size: 17px;
+}
+
+.account-content small {
+    line-height: 1.6;
+}
+
+.viewer {
+    display: none;
+    width: 100%;
+    height: calc(100vh - 150px);
+    min-height: 450px;
+    border: 1px solid #35465b;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #000;
+}
+
+.viewer iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    padding: 20px;
+    font-size: 12px;
+}
+
+@media (max-width: 700px) {
+    .screen {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        padding: 14px;
+    }
+
+    main {
+        padding: 12px;
+    }
+
+    .viewer {
+        height: 75vh;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">
+        <span class="brand-icon">⚔️</span>
+        <div>
+            <h1>Medieval Idle Cloud</h1>
+            <small>Dual Screen Manager</small>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button onclick="connect()">Conectar servidor</button>
+        <button onclick="fullscreen()">Tela cheia ⛶</button>
+    </div>
+</header>
+
+<main>
+
+    <div class="status-bar">
+        <div class="status">
+            <span id="statusDot" class="status-dot"></span>
+            <span id="statusText">Servidor desconectado</span>
+        </div>
+
+        <div class="actions">
+            <button onclick="disconnect()" class="danger">
+                Desconectar visualização
+            </button>
+        </div>
+    </div>
+
+    <!-- Prévia das duas contas -->
+
+    <section id="screen" class="screen">
+
+        <div class="account">
+            <div class="account-header">
+                <h2>⚔️ CONTA 01</h2>
+                <span class="status">Sessão 01</span>
+            </div>
+
+            <div class="account-content">
+                <div class="game-icon">🏰</div>
+                <strong>Medieval Idle</strong>
+                <small>
+                    Aguardando conexão com o servidor.<br>
+                    Primeira sessão independente.
+                </small>
+            </div>
+        </div>
+
+        <div class="account">
+            <div class="account-header">
+                <h2>🛡️ CONTA 02</h2>
+                <span class="status">Sessão 02</span>
+            </div>
+
+            <div class="account-content">
+                <div class="game-icon">⚔️</div>
+                <strong>Medieval Idle</strong>
+                <small>
+                    Aguardando conexão com o servidor.<br>
+                    Segunda sessão independente.
+                </small>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Visualização remota única com os dois jogos -->
+
+    <section id="viewer" class="viewer">
+        <iframe
+            id="remoteFrame"
+            title="Visualização remota do Medieval Idle"
+            allow="fullscreen; clipboard-read; clipboard-write"
+            allowfullscreen>
+        </iframe>
+    </section>
+
+</main>
+
+<footer>
+    MEDIEVAL IDLE CLOUD MANAGER • DUAL ACCOUNT EDITION
+</footer>
+
+<script>
+const viewer = document.getElementById("viewer");
+const screen = document.getElementById("screen");
+const remoteFrame = document.getElementById("remoteFrame");
+const statusText = document.getElementById("statusText");
+const statusDot = document.getElementById("statusDot");
+
+function connect() {
+    const savedUrl = localStorage.getItem("medievalViewerUrl") || "";
+
+    const url = prompt(
+        "Informe o endereço seguro da visualização remota:",
+        savedUrl
+    );
+
+    if (!url) return;
+
+    let parsed;
+
+    try {
+        parsed = new URL(url);
+    } catch {
+        alert("Endereço inválido.");
+        return;
+    }
+
+    if (!["https:", "http:"].includes(parsed.protocol)) {
+        alert("Informe um endereço HTTP ou HTTPS.");
+        return;
+    }
+
+    localStorage.setItem("medievalViewerUrl", parsed.href);
+
+    remoteFrame.src = parsed.href;
+
+    screen.style.display = "none";
+    viewer.style.display = "block";
+
+    statusText.textContent = "Visualização solicitada";
+    statusDot.classList.add("online");
+}
+
+function disconnect() {
+    remoteFrame.src = "about:blank";
+
+    viewer.style.display = "none";
+    screen.style.display = "grid";
+
+    statusText.textContent = "Visualização desconectada";
+    statusDot.classList.remove("online");
+
+    // Isso fecha apenas a visualização.
+    // Não encerra os jogos no servidor.
+}
+
+function fullscreen() {
+    const target = viewer.style.display === "block"
+        ? viewer
+        : document.documentElement;
+
+    if (!document.fullscreenElement) {
+        target.requestFullscreen?.();
+    } else {
+        document.exitFullscreen?.();
+    }
+}
+</script>
+
+</body>
+</html>
